@@ -120,15 +120,18 @@ export class BrowserLogin {
     await this.writePending({ ...Object.fromEntries(live), [loginId]: { deviceId, verifier, createdAt: now } });
 
     const page = this.opts.amazonPage;
+    // Non-.com sites serve the iOS-app sign-in only with a region suffix on the handle (alexa-cookie2: baseAmazonPageHandle).
+    const tld = page.slice(page.lastIndexOf('.') + 1);
+    const handle = tld === 'com' ? '' : `_${tld}`;
     const q = new URLSearchParams({
       'openid.return_to': `https://www.${page}/ap/maplanding`,
-      'openid.assoc_handle': 'amzn_dp_project_dee_ios',
+      'openid.assoc_handle': `amzn_dp_project_dee_ios${handle}`,
       'openid.identity': 'http://specs.openid.net/auth/2.0/identifier_select',
-      pageId: 'amzn_dp_project_dee_ios',
+      pageId: `amzn_dp_project_dee_ios${handle}`,
       accountStatusPolicy: 'P1',
       'openid.claimed_id': 'http://specs.openid.net/auth/2.0/identifier_select',
       'openid.mode': 'checkid_setup',
-      'openid.ns.oa2': `http://www.${page}/ap/ext/oauth/2`,
+      'openid.ns.oa2': 'http://www.amazon.com/ap/ext/oauth/2', // namespace URI is fixed, not regional (alexa-cookie2)
       'openid.oa2.client_id': `device:${deviceId}`,
       'openid.ns.pape': 'http://specs.openid.net/extensions/pape/1.0',
       'openid.oa2.response_type': 'code',
